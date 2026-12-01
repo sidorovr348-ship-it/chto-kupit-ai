@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const src=fs.readFileSync('local-gateway.js','utf8');
 assert.doesNotMatch(src,/OPENAI_API_KEY\s*[:=]\s*["'][^"']+/i);
-for(const route of ['/chat','/photo','/search','/shopping','/document','/generate-image','/tts','/transcribe','/alice'])assert.ok(src.includes("app.post('"+route+"'"),`missing ${route}`);
+for(const route of ['/chat','/photo','/image3d','/search','/shopping','/document','/generate-image','/tts','/transcribe','/alice'])assert.ok(src.includes("app.post('"+route+"'"),`missing ${route}`);
 for(const marker of ["app.post('/image-search'","function wantsImageSearch(q)","async function searchOpenverseImages","https://api.openverse.org/v1/images/","translateImageSearchQuery","provider:'openverse'","IMAGE_SEARCH_FAILED"])assert.ok(src.includes(marker),`missing image-search capability: ${marker}`);
 assert.ok(src.includes("app.get('/health'"));
 assert.ok(src.includes("app.get('/health',(q,r)=>{return r.json({ok:true,service:'my-ai-unified',dispatcher:true,autonomy:{enabled:process.env.AUTONOMY_ENABLED!=='0',initialized:!!autonomyRuntime,initState:autonomyInitState}"),'health probe must not wait for laboratory initialization');
