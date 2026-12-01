@@ -1,6 +1,7 @@
 {
   "chat": {"description": "Обычный диалог и рассуждение", "inputs": ["text"], "outputs": ["text"]},
   "vision": {"description": "Анализ изображений и фото", "inputs": ["image", "text"], "outputs": ["text"]},
+  "image3d": {"description": "Создание STL-модели из одной фотографии", "inputs": ["image", "text"], "outputs": ["stl"], "maxHeightMm": 170},
   "image_generation": {"description": "Создание и редактирование изображений", "inputs": ["text", "image"], "outputs": ["image"]},
   "video": {"description": "Анализ и обработка видео", "inputs": ["video", "text"], "outputs": ["text", "video"]},
   "web_search": {"description": "Поиск актуальной информации в интернете", "inputs": ["text"], "outputs": ["text", "sources"]},
