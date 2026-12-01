@@ -8,6 +8,7 @@ const { dispatch, getCapability } = require('./src/dispatcher');
 const { diagnostics } = require('./supervisor');
 const { extractDocumentText } = require('./src/document-tools');
 const cloudru = require('./src/cloudru-agent');
+const { generateImage3D, image3DStatus } = require('./src/image3d-client');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3020);
@@ -95,7 +96,21 @@ function makeImageUrl(prompt) { const clean = String(prompt || '').trim(); if (!
 function clampText(text, max = 120000) { return String(text || '').slice(0, max); }
 async function analyzeExtractedFile(buffer, filename, prompt, kindHint) { const extracted = await extractDocumentText(buffer, filename); const kind = kindHint || extracted.kind; const instruction = prompt || (kind === 'table' ? 'Проанализируй таблицу: дай краткое резюме, ключевые показатели, аномалии и полезные выводы.' : 'Проанализируй документ: дай краткое резюме, ключевые факты и важные выводы.'); const content = `${instruction}\n\nФайл: ${filename}\nТип: ${kind}\n\nСодержимое:\n${clampText(extracted.text)}`; return { ...extracted, result: await callParalon([{ role: 'user', content }]) }; }
 
-app.get('/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, service: 'my-ai-unified', dispatcher: true, adapters: { paralon: configured('paralon'), paralon_fallback: true, serper: configured('serper'), groq: configured('groq'), video: true, cloudru: configured('cloudru') }, capabilities: Object.keys({ chat: getCapability('chat'), vision: getCapability('vision'), image_generation: getCapability('image_generation'), video: getCapability('video'), web_search: getCapability('web_search'), documents: getCapability('documents'), tables: getCapability('tables'), shopping: getCapability('shopping'), voice: true, code: getCapability('code'), verification: getCapability('verification'), cloud_agent: true }) }); });
+app.get('/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, service: 'my-ai-unified', dispatcher: true, adapters: { paralon: configured('paralon'), paralon_fallback: true, serper: configured('serper'), groq: configured('groq'), video: true, image3d: image3DStatus(), cloudru: configured('cloudru') }, capabilities: Object.keys({ chat: getCapability('chat'), vision: getCapability('vision'), image_generation: getCapability('image_generation'), video: getCapability('video'), web_search: getCapability('web_search'), documents: getCapability('documents'), tables: getCapability('tables'), shopping: getCapability('shopping'), voice: true, code: getCapability('code'), verification: getCapability('verification'), cloud_agent: true }) }); });
+
+app.get('/image3d/status', (req, res) => res.json({ ok: true, ...image3DStatus() }));
+
+app.post('/image3d', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const result = await generateImage3D({ image: body.image || (Array.isArray(body.images) ? body.images[0] : ''), mime: body.mime, filename: body.filename, heightMm: body.heightMm });
+    res.set({ 'Content-Type': result.mime, 'Content-Disposition': 'attachment; filename="' + result.filename + '"', 'Access-Control-Expose-Headers': 'Content-Disposition,X-Image3D-Height-MM,X-Image3D-Triangles', 'X-Image3D-Height-MM': String(result.heightMm), 'X-Image3D-Triangles': String(result.triangles), 'Cache-Control': 'no-store' });
+    return res.send(result.buffer);
+  } catch (error) {
+    console.error('IMAGE3D ERROR:', String(error?.message || error).slice(0, 300));
+    return res.status(error.status || 502).json({ ok: false, error: error.message || 'Image-to-3D failed', code: error.code || 'IMAGE3D_FAILED' });
+  }
+});
 
 app.post('/transcribe', async (req, res) => {
   try {
