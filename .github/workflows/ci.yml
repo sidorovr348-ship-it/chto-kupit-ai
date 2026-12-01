@@ -19,6 +19,8 @@ jobs:
       - run: node --check vision-runtime-hotfix.js
       - run: node --check autonomy-full-capability-e2e.mjs
       - run: node --check server.js
+      - run: node --check legacy-server.js
+      - run: node --check src/image3d-client.js
       - run: node --check src/speech-text.js
       - run: node --check acceptance-100.mjs
       - run: node validate-inline-scripts.cjs
