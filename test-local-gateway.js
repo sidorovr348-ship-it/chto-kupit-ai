@@ -1,7 +1,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const src=fs.readFileSync('local-gateway.js','utf8');
+const legacy=fs.readFileSync('legacy-server.js','utf8');
 assert.doesNotMatch(src,/OPENAI_API_KEY\s*[:=]\s*["'][^"']+/i);
+assert.ok(legacy.includes("app.post('/image3d'"),'legacy/Preview API must expose image3d generation');
+assert.ok(legacy.includes("app.get('/image3d/status'"),'legacy/Preview API must expose image3d status');
 for(const route of ['/chat','/photo','/image3d','/search','/shopping','/document','/generate-image','/tts','/transcribe','/alice'])assert.ok(src.includes("app.post('"+route+"'"),`missing ${route}`);
 for(const marker of ["app.post('/image-search'","function wantsImageSearch(q)","async function searchOpenverseImages","https://api.openverse.org/v1/images/","translateImageSearchQuery","provider:'openverse'","IMAGE_SEARCH_FAILED"])assert.ok(src.includes(marker),`missing image-search capability: ${marker}`);
 assert.ok(src.includes("app.get('/health'"));
