@@ -75,3 +75,9 @@ test('image3d status reports missing service without exposing secrets', () => {
 test('image3d rejects invalid STL geometry', () => {
   assert.throws(() => rescaleBinaryStl(Buffer.alloc(90), 170), /IMAGE3D_STL_FORMAT_UNSUPPORTED|IMAGE3D_STL_INVALID/);
 });
+
+test('remote image3d worker requires a forwarded token', () => {
+  const status = image3DStatus({ IMAGE3D_SERVICE_URL: 'https://worker.example' });
+  assert.equal(status.configured, false);
+  assert.equal(status.reason, 'IMAGE3D_SERVICE_TOKEN_REQUIRED');
+});
