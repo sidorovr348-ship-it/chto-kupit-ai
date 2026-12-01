@@ -14,8 +14,10 @@ function serviceConfig(env = process.env) {
   if (!['http:', 'https:'].includes(url.protocol) || (!local && url.protocol !== 'https:') || url.username || url.password || url.search || url.hash) {
     throw Object.assign(new Error('IMAGE3D_SERVICE_URL_MUST_BE_HTTPS'), { status: 503, code: 'IMAGE3D_SERVICE_URL_INVALID' });
   }
+  const token = String(env.IMAGE3D_SERVICE_TOKEN || '');
+  if (!local && !token) throw Object.assign(new Error('IMAGE3D_SERVICE_TOKEN_REQUIRED'), { status: 503, code: 'IMAGE3D_SERVICE_TOKEN_REQUIRED' });
   url.pathname = url.pathname.replace(/\/+$/, '');
-  return { baseUrl: url, token: String(env.IMAGE3D_SERVICE_TOKEN || ''), timeoutMs: Math.max(1000, Math.min(Number(env.IMAGE3D_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS, DEFAULT_TIMEOUT_MS)) };
+  return { baseUrl: url, token, timeoutMs: Math.max(1000, Math.min(Number(env.IMAGE3D_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS, DEFAULT_TIMEOUT_MS)) };
 }
 
 function parseImage(value, mimeHint, filenameHint) {
@@ -108,7 +110,7 @@ async function generateImage3D({ image, mime, filename, heightMm = DEFAULT_HEIGH
 function image3DStatus(env = process.env) {
   try {
     const config = serviceConfig(env);
-    return { configured: true, secureTransport: config.baseUrl.protocol === 'https:', tokenConfigured: Boolean(config.token), targetHeightMm: DEFAULT_HEIGHT_MM };
+    return { configured: true, secureTransport: config.baseUrl.protocol === 'https:', tokenProvided: Boolean(config.token), targetHeightMm: DEFAULT_HEIGHT_MM };
   } catch (error) {
     return { configured: false, reason: error.code || 'IMAGE3D_NOT_CONFIGURED', targetHeightMm: DEFAULT_HEIGHT_MM };
   }
